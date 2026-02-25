@@ -1,8 +1,9 @@
-# DONE
+# TODO
 
+
+# DONE
 - How to make the LLM remember data? Can I say Remember xxx . then it remembers. Also show remembered data in settings.
 
-# TO DO
 
 - Telegram control
 The System sends respinses to Telegram when complete.
