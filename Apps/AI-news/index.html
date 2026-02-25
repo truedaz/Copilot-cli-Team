@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI News Reader</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;margin:20px}
+    header{display:flex;justify-content:space-between;align-items:center}
+    #articles{margin-top:16px}
+    .article{padding:8px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center}
+    .meta{font-size:12px;color:#666}
+    button.icon{background:none;border:0;cursor:pointer;font-size:18px}
+    #settings{display:none;margin-top:16px;padding:12px;border:1px solid #eee}
+    label{display:block;margin-top:8px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI News Reader</h1>
+    <div>
+      <button id="collect">Collect News</button>
+      <button id="show-settings">Settings</button>
+    </div>
+  </header>
+
+  <section id="main">
+    <div id="articles">No articles loaded. Click "Collect News".</div>
+  </section>
+
+  <section id="settings">
+    <h2>Settings</h2>
+    <label>Google Voice
+      <select id="voice">
+        <option value="en-US-Wavenet-F">en-US-Wavenet-F (Female)</option>
+        <option value="en-US-Wavenet-D">en-US-Wavenet-D (Male)</option>
+        <option value="en-GB-Wavenet-A">en-GB-Wavenet-A (Female)</option>
+      </select>
+    </label>
+    <label>Google API Key
+      <input id="apiKey" type="password" placeholder="Enter Google Cloud API key" style="width:100%" />
+    </label>
+    <div style="margin-top:8px">
+      <button id="save-settings">Save</button>
+      <button id="close-settings">Close</button>
+    </div>
+    <p style="font-size:12px;color:#666">API key is stored server-side in a local .env (not committed).</p>
+  </section>
+
+  <script>
+    const $ = sel => document.querySelector(sel);
+    const API_BASE = '/api/ai-news';
+    const articlesEl = $('#articles');
+    const collectBtn = $('#collect');
+    const settingsEl = $('#settings');
+    const showSettings = $('#show-settings');
+    const saveSettings = $('#save-settings');
+    const closeSettings = $('#close-settings');
+
+    async function fetchNews(){
+      articlesEl.textContent = 'Loading...';
+      try{
+        const res = await fetch(`${API_BASE}/news`);
+        const data = await res.json();
+        renderArticles(data.hits||data);
+      }catch(e){
+        articlesEl.textContent = 'Failed to load news.';
+      }
+    }
+
+    function renderArticles(items){
+      if(!items||items.length===0){ articlesEl.textContent='No articles found.'; return }
+      articlesEl.innerHTML='';
+      items.forEach(it=>{
+        const div = document.createElement('div'); div.className='article';
+        const left = document.createElement('div');
+        const title = document.createElement('div'); title.innerHTML = `<a href="${it.url||('#/item/'+(it.objectID||'')).replace(/"/g,'') }" target="_blank">${it.title||it.story_title||'Untitled'}</a>`;
+        const meta = document.createElement('div'); meta.className='meta'; meta.textContent = `${it.author||''} • ${new Date(it.created_at||it.time||'').toLocaleString()}`;
+        left.appendChild(title); left.appendChild(meta);
+        const right = document.createElement('div');
+        const speakBtn = document.createElement('button'); speakBtn.className='icon'; speakBtn.innerHTML='🔊';
+        speakBtn.addEventListener('click',()=> speakArticle(it));
+        right.appendChild(speakBtn);
+        div.appendChild(left); div.appendChild(right);
+        articlesEl.appendChild(div);
+      })
+    }
+
+    async function speakArticle(it){
+      const text = (it.title||it.story_title||'') + (it.url?('\n'+it.url):'');
+      try{
+        const resp = await fetch(`${API_BASE}/tts`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+        if(!resp.ok){ alert('TTS failed: '+(await resp.text())); return }
+        const json = await resp.json();
+        const audio = new Audio('data:audio/mp3;base64,'+json.audioContent);
+        await audio.play();
+      }catch(e){ alert('TTS error'); }
+    }
+
+    collectBtn.addEventListener('click',fetchNews);
+    showSettings.addEventListener('click',()=>{ settingsEl.style.display='block'; });
+    closeSettings.addEventListener('click',()=>{ settingsEl.style.display='none'; });
+
+    saveSettings.addEventListener('click',async()=>{
+      const apiKey = $('#apiKey').value.trim();
+      const voice = $('#voice').value;
+      if(!apiKey){ alert('Enter API key'); return }
+      const res = await fetch(`${API_BASE}/save-key`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apiKey,voice})});
+      if(res.ok){ alert('Saved'); settingsEl.style.display='none' } else { alert('Save failed') }
+    });
+
+    // load default articles on start
+    // try to fetch automatically but wait for user action due to playback policies
+  </script>
+</body>
+</html>

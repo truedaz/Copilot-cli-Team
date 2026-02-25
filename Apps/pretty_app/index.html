@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pretty App</title>
+    <style>
+        body { 
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ffff00); 
+            background-size: 400% 400%;
+            animation: gradient 10s ease infinite; 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center; 
+            color: white; 
+            font-family: sans-serif; 
+            margin: 0;
+            overflow: hidden;
+        } 
+        @keyframes gradient { 
+            0% { background-position: 0% 50%; } 
+            50% { background-position: 100% 50%; } 
+            100% { background-position: 0% 50%; } 
+        }
+        .container {
+            text-align: center;
+            background: rgba(0,0,0,0.3);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        h1 { margin-bottom: 20px; }
+        .box {
+            width: 100px;
+            height: 100px;
+            background: white;
+            margin: 20px auto;
+            border-radius: 10px;
+            animation: rotate 2s linear infinite;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: burst 1s ease-out forwards;
+        }
+        @keyframes burst {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3) translate(var(--tx), var(--ty)); opacity: 0; }
+        }
+    </style>
+</head>
+<body onclick="spawnParticles(event)">
+    <div class="container">
+        <h1 id="title">Pretty App - Play with me!</h1>
+        <div class="box" onclick="changeBoxColor(event)"></div>
+        <p>Click anywhere for particles! Click the box for a surprise.</p>
+        <button onclick="document.getElementById('title').textContent = 'You are awesome!'" style="padding: 10px 20px; border-radius: 5px; border: none; background: #fff; color: #ff00ff; font-weight: bold; cursor: pointer; transition: transform 0.2s;">Magic Button</button>
+    </div>
+
+    <script>
+        function changeBoxColor(e) {
+            e.stopPropagation();
+            const box = e.target;
+            const randomColor = '#' + Math.floor(Math.random()*16777215).toString(16);
+            box.style.background = randomColor;
+            box.style.transform = `scale(${1.2 + Math.random()})`;
+            setTimeout(() => box.style.transform = 'scale(1)', 200);
+        }
+
+        function spawnParticles(e) {
+            for (let i = 0; i < 10; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = e.clientX + 'px';
+                p.style.top = e.clientY + 'px';
+                const tx = (Math.random() - 0.5) * 200;
+                const ty = (Math.random() - 0.5) * 200;
+                p.style.setProperty('--tx', tx + 'px');
+                p.style.setProperty('--ty', ty + 'px');
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+    </script>
+</body>
+</html>

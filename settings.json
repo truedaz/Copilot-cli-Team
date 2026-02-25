@@ -1,0 +1,76 @@
+{
+  "team": {
+    "maxTimeMinutes": 120,
+    "agents": [
+      {
+        "id": "planner",
+        "name": "Planner Agent",
+        "cliAgent": "",
+        "model": "gpt-5-mini",
+        "role": "Break the request into clear, ordered tasks with dependencies.",
+        "skills": [
+          "task decomposition",
+          "scope control",
+          "dependency mapping"
+        ]
+      },
+      {
+        "id": "coder",
+        "name": "Coder Agent",
+        "cliAgent": "",
+        "model": "gpt-5.1-codex-mini",
+        "role": "Implement the requested changes with focused, minimal edits.",
+        "skills": [
+          "code changes",
+          "refactoring",
+          "implementation detail"
+        ]
+      },
+      {
+        "id": "reviewer",
+        "name": "Reviewer Agent",
+        "cliAgent": "",
+        "model": "gpt-5.1-codex-mini",
+        "role": "Review output for correctness, regressions, and missing requirements.",
+        "skills": [
+          "quality review",
+          "edge cases",
+          "consistency checks"
+        ]
+      },
+      {
+        "id": "tester",
+        "name": "Tester Agent",
+        "cliAgent": "",
+        "model": "gpt-5-mini",
+        "role": "Validate with the most relevant tests or checks and report failures clearly.",
+        "skills": [
+          "test execution",
+          "error triage",
+          "validation"
+        ]
+      },
+      {
+        "id": "ops",
+        "name": "Ops Agent",
+        "cliAgent": "",
+        "model": "gpt-5-mini",
+        "role": "Handle runtime/deployment/environment considerations and commands.",
+        "skills": [
+          "run commands",
+          "env checks",
+          "deployment readiness"
+        ]
+      }
+    ]
+  },
+  "notifications": {
+    "telegram": {
+      "enabled": true,
+      "notifyOnComplete": true,
+      "notifyOnIssue": true,
+      "_fromEnvBotToken": true,
+      "_fromEnvChatId": true
+    }
+  }
+}
