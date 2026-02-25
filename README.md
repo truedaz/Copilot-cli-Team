@@ -1,9 +1,7 @@
 # Copliot CLI Agent Team
 
-![Team](images/Team.png)
-
 I built this Github Copilot CLI agent interface after being inspired by Claude Opus 4.6 Team mechanics.
-It Github Copilot CLI delivered in a frontend web GUI. Built to run locally or in the cloud.
+It's Github Copilot CLI delivered in a frontend web GUI. Built to run locally or in the cloud.
 
 I wanted to create a app dev team using Copilot to use its features and keep costs down.
 
@@ -19,7 +17,7 @@ Features:
 
 Built using:
 - Github Copilot CLI
-...
+- next.js
 
 Hope you like it. Pleae credit me if this helps you :)
 
@@ -135,16 +133,15 @@ Further notes
 - See `Apps/` for demo apps (AI-news, pretty_app). Each app may have its own `.env` file under the app folder.
 - Use `.env.example` for safe sharing of configuration templates.
 
-
-## Screenshots
-
-### Settings page
-
-![Settings](images/Settngs.png)
-
-### Chat interface
-
-![Chat](images/chat.png)
-
 # Other details
 The rest of this README contains advanced deployment notes and command references.
+
+---
+
+## License
+
+© 2026 cli.rockvegas.co.uk
+
+This project is free to use for personal, non‑commercial purposes. If you plan to use it for commercial gain—integrating into a product, service, or any for‑profit venture—you must obtain a license; please contact me for approval. Unauthorized commercial use, redistribution, or resale is prohibited.
+
+
